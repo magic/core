@@ -61,20 +61,23 @@ export const findThemes = async (modules, { DIR, NODE_MODULES, THEME }) => {
                     return [name, fn]
                   }
                 } else if (is.object(fn)) {
+                  // module namespace objects (eg `export * as X from './x.mjs'`)
+                  // are spread into plain objects
+                  const mod = is.module(fn) ? { ...fn } : fn
                   if (!existing) {
-                    return [name, fn]
+                    return [name, mod]
                   } else if (is.fn(existing)) {
-                    return [name, { View: existing, ...fn }]
+                    return [name, { View: existing, ...mod }]
                   } else if (is.objectNative(existing)) {
                     return [
                       name,
                       {
                         ...existing,
-                        ...fn,
+                        ...mod,
                       },
                     ]
                   } else {
-                    return [name, fn]
+                    return [name, mod]
                   }
                 }
               }
