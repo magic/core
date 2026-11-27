@@ -3,7 +3,7 @@
 /**
  * @param {{ page: (state: unknown) => ViewResult, state: Record<string, unknown> }} props
  * @param {unknown} [children]
- * @returns {unknown}
+ * @returns {import('@magic/hyperapp').VNode}
  */
 export const View = ({ page, state }, children) => {
   const magicProps = {
@@ -31,7 +31,7 @@ export const View = ({ page, state }, children) => {
 /**
  * @param {{ to?: string, action?: ((state: Record<string, unknown>, e: { currentTarget?: { href: string } } | null | undefined) => Record<string, unknown>), text?: unknown, href?: string } & Record<string, unknown>} props
  * @param {unknown} [children]
- * @returns {unknown}
+ * @returns {import('@magic/hyperapp').VNode}
  */
 export const Link = ({ to, action = actions.go, text, ...p }, children) => {
   const { href, nofollow, noreferrer, ...props } = p

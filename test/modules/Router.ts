@@ -4,12 +4,11 @@ import { View, Link, actions } from '../../src/modules/Router.mjs'
 
 const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost'
 
-/** structural view of the vnode Link returns, as used by these tests */
-type LinkVNode = {
-  props: {
-    onclick: (state: Record<string, unknown>, e: Record<string, unknown>) => Record<string, unknown>
-  }
-}
+/** the onclick handler Router Link attaches to local links */
+type RouterOnclick = (
+  state: Record<string, unknown>,
+  e: { preventDefault: () => void, currentTarget?: { href: string } } | null | undefined,
+) => Record<string, unknown>
 
 export default {
   view: [
@@ -67,7 +66,7 @@ export default {
     },
     {
       fn: () => {
-        const vnode = Link({ to: '/about' }) as LinkVNode
+        const vnode = Link({ to: '/about' })
         return typeof vnode.props.onclick === 'function'
       },
       expect: true,
@@ -75,7 +74,8 @@ export default {
     },
     {
       fn: () => {
-        const vnode = Link({ to: '/about' }) as LinkVNode
+        const vnode = Link({ to: '/about' })
+        const onclick = vnode.props.onclick as RouterOnclick
         const event = {
           defaultPrevented: false,
           currentTarget: { href: `${origin}/about` },
@@ -83,7 +83,7 @@ export default {
             this.defaultPrevented = true
           },
         }
-        const state = vnode.props.onclick(
+        const state = onclick(
           { url: '/current', hash: '', pages: { '/about': { title: 'About' } } },
           event,
         )
@@ -100,7 +100,8 @@ export default {
           state: Record<string, unknown>,
           e: { currentTarget?: { href: string } } | null | undefined,
         ) => ({ ...state, custom: e?.currentTarget?.href ?? '' })
-        const vnode = Link({ to: '/about', action: customAction }) as LinkVNode
+        const vnode = Link({ to: '/about', action: customAction })
+        const onclick = vnode.props.onclick as RouterOnclick
         const event = {
           defaultPrevented: false,
           currentTarget: { href: `${origin}/about` },
@@ -108,7 +109,7 @@ export default {
             this.defaultPrevented = true
           },
         }
-        const state = vnode.props.onclick({ url: '/current', hash: '' }, event)
+        const state = onclick({ url: '/current', hash: '' }, event)
         return event.defaultPrevented === true && state.custom === `${origin}/about`
       },
       expect: true,
