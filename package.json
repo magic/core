@@ -110,9 +110,9 @@
     "@magic-modules/pre": "0.0.12",
     "@magic-modules/theme-list": "0.0.14",
     "@magic-themes/docs": "0.0.15",
-    "@magic/format": "0.0.82",
-    "@magic/lint": "0.0.6",
-    "@magic/test": "0.3.60"
+    "@magic/format": "0.0.83",
+    "@magic/lint": "0.0.7",
+    "@magic/test": "0.3.62"
   },
   "engines": {
     "node": ">=14.15.4"
