@@ -4,15 +4,17 @@ import is from '@magic/types'
 
 import { saveImport } from '../../../lib/index.mjs'
 
+/** @import { AssetFileResult } from '../../../types.mjs' */
+
 /**
  * @param {string} dir
- * @returns {Promise<Record<string, unknown>>}
+ * @returns {Promise<AssetFileResult>}
  */
 export const findAssetFile = async dir => {
   try {
     const maybeAssetFile = path.join(dir, 'index.mjs')
     const assets = await saveImport(maybeAssetFile)
-    /** @type {Record<string, unknown>} */
+    /** @type {AssetFileResult} */
     const modules = {}
     if (!(assets instanceof Error)) {
       Object.entries(assets).forEach(([name, mod]) => {

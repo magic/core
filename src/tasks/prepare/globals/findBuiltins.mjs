@@ -2,14 +2,15 @@ import is from '@magic/types'
 
 import { builtins, component, tags } from '../../../modules/index.mjs'
 
+/** @import { BuiltinsResult } from '../../../types.mjs' */
+
 /**
- * @param {Record<string, unknown>} [_modules]
- * @returns {Record<string, unknown>}
+ * @returns {BuiltinsResult}
  */
-export const findBuiltins = _modules => {
+export const findBuiltins = () => {
   // we do not have to look for libs here,
   // our builtins do not export any.
-  /** @type {Record<string, unknown>} */
+  /** @type {BuiltinsResult} */
   const modules = {}
   Object.entries(builtins).forEach(([name, mod]) => {
     if (is.fn(mod)) {

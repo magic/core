@@ -7,7 +7,7 @@ import is from '@magic/types'
 
 import { saveImport } from '../../../lib/index.mjs'
 
-/** @import { AppObject, ConfigDir } from '../../../types.mjs' */
+/** @import { AppObject, ConfigDir, LibraryEntry } from '../../../types.mjs' */
 
 const nodeModuleDir = path.join(process.cwd(), 'node_modules')
 
@@ -27,14 +27,14 @@ const coreNodeModuleDir = path.join(
  * @param {AppObject} app
  * @param {Record<string, unknown>} modules
  * @param {{ DIR: ConfigDir, ROOT?: string }} params
- * @returns {Promise<{ key: string, lib: unknown }[]>}
+ * @returns {Promise<LibraryEntry[]>}
  */
 export const findLibraries = async (app, modules, { DIR }) => {
   /** @type {{ [key: string]: string | Record<string, unknown> }} */
   const libraries = {}
 
   if (app.lib) {
-    Object.entries(/** @type {Record<string, unknown>} */ (app.lib)).forEach(([name, val]) => {
+    Object.entries(app.lib).forEach(([name, val]) => {
       if (is.string(val)) {
         libraries[name] = path.resolve(val)
       } else {
@@ -139,7 +139,7 @@ export const findLibraries = async (app, modules, { DIR }) => {
   const globals = /** @type {Record<string, unknown>} */ (globalThis)
   globals.lib =
     /** @type {Record<string, unknown>} */ (globals.lib) ||
-    /** @type {Record<string, unknown>} */ (/** @type {unknown} */ ({}))
+    /** @type {Record<string, unknown>} */ ({})
 
   const libFnPromises = Object.entries(libraries).map(async ([key, val]) => {
     const camelKey = cases.camel(key)
@@ -172,7 +172,7 @@ export const findLibraries = async (app, modules, { DIR }) => {
       const imported = await saveImport(val)
       const namespace =
         imported instanceof Error
-          ? /** @type {Record<string, unknown>} */ (/** @type {unknown} */ ({}))
+          ? /** @type {Record<string, unknown>} */ ({})
           : imported
 
       if (namespace.default) {

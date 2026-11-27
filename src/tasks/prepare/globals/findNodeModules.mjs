@@ -7,9 +7,7 @@ import log from '@magic/log'
 
 import { replacePathSepForImport, saveImport } from '../../../lib/index.mjs'
 
-/** @import { NodeError } from '../../../types.mjs' */
-
-/** @typedef {{ [key: string]: unknown, lib?: string } } FoundModule */
+/** @import { FoundModules, NodeError } from '../../../types.mjs' */
 
 const localLibIndexPath = path.join('src', 'lib', 'index')
 const localLibMjsPath = path.join('src', 'lib')
@@ -17,10 +15,10 @@ const nodeModuleDir = path.join(process.cwd(), 'node_modules')
 
 /**
  * @param {Record<string, unknown>} [_modules]
- * @returns {Promise<{ [key: string]: FoundModule }>}
+ * @returns {Promise<FoundModules>}
  */
 export const findNodeModules = async _modules => {
-  /** @type {{ [key: string]: FoundModule }} */
+  /** @type {FoundModules} */
   const modules = {}
 
   const dirs = await fs.getDirectories(nodeModuleDir, { depth: false })

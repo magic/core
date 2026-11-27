@@ -6,12 +6,14 @@ import is from '@magic/types'
 
 import { saveImport } from '../../../lib/index.mjs'
 
+/** @import { LocalModulesResult } from '../../../types.mjs' */
+
 /**
  * @param {string} dir
- * @returns {Promise<Record<string, unknown>>}
+ * @returns {Promise<LocalModulesResult>}
  */
 export const findLocalModules = async dir => {
-  /** @type {Record<string, unknown>} */
+  /** @type {LocalModulesResult} */
   const modules = {}
 
   const assetModules = await fs.getFiles(dir)

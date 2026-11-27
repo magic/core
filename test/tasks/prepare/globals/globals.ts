@@ -1,4 +1,11 @@
-import type { AppObject, ConfigDir } from '../../../../src/types.mjs'
+import type {
+  AppObject,
+  AssetFileResult,
+  BuiltinsResult,
+  ConfigDir,
+  FoundModules,
+  LocalModulesResult,
+} from '../../../../src/types.mjs'
 
 import { rm, mkdir } from 'node:fs/promises'
 import path from 'path'
@@ -13,6 +20,31 @@ import { findLocalModules } from '../../../../src/tasks/prepare/globals/findLoca
 import { findNodeModules } from '../../../../src/tasks/prepare/globals/findNodeModules.mjs'
 import { findThemes } from '../../../../src/tasks/prepare/globals/findThemes.mjs'
 import { registerModule } from '../../../../src/tasks/prepare/globals/registerModule.mjs'
+
+/**
+ * Fixture-specific view of `findNodeModules()` output. The test writes two
+ * synthetic `magic-module-*` packages into node_modules, so the keys are known.
+ */
+type TestNodeModules = FoundModules & {
+  CoverageTest?: { View?: unknown; lib?: string }
+  Nolib?: { View?: unknown; lib?: string }
+}
+
+/** Fixture-specific view of the `findThemes()` output for the mytheme fixture. */
+interface MyThemeResult {
+  [key: string]: unknown
+  Merged?: { View?: unknown; style?: { a?: unknown } }
+  AsFn?: { View?: unknown }
+  AsObj?: { style?: { a?: unknown } }
+  Unrelated?: unknown
+}
+
+/** Fixture-specific view of the `findThemes()` output for the nstheme fixture. */
+interface NsThemeResult {
+  [key: string]: unknown
+  NsTheme?: { View?: unknown; style?: { ns?: unknown } }
+  NsOnly?: { View?: unknown; style?: { only?: unknown } }
+}
 
 const base = path.join(process.cwd(), '.test-globals-tmp')
 const nodeModules = path.join(process.cwd(), 'node_modules')
@@ -140,8 +172,8 @@ export * as NsOnly from './NsOnly.mjs'
   tests: [
     {
       fn: () => {
-        const modules = findBuiltins()
-        const header = modules.Header as { View?: unknown } | undefined
+        const modules: BuiltinsResult = findBuiltins()
+        const header = modules.Header
         return (
           // namespace builtins (import * as X) are plain objects with their exports
           Object.prototype.toString.call(modules.Header) === '[object Object]' &&
@@ -157,9 +189,9 @@ export * as NsOnly from './NsOnly.mjs'
     },
     {
       fn: async () => {
-        const modules = await findAssetFile(path.join(base, 'assets'))
-        const objExport = modules.objExport as { a?: unknown } | undefined
-        const nsExport = modules.nsExport as { View?: unknown } | undefined
+        const modules: AssetFileResult = await findAssetFile(path.join(base, 'assets'))
+        const objExport = modules.objExport
+        const nsExport = modules.nsExport
         return (
           is.fn(modules.fnExport) &&
           objExport?.a === 1 &&
@@ -173,7 +205,7 @@ export * as NsOnly from './NsOnly.mjs'
     {
       fn: async () => {
         await mkdir(path.join(base, 'empty-assets'), { recursive: true })
-        const modules = await findAssetFile(path.join(base, 'empty-assets'))
+        const modules: AssetFileResult = await findAssetFile(path.join(base, 'empty-assets'))
         return Object.keys(modules).length === 0
       },
       expect: true,
@@ -181,10 +213,10 @@ export * as NsOnly from './NsOnly.mjs'
     },
     {
       fn: async () => {
-        const modules = await findLocalModules(path.join(base, 'modules'))
+        const modules: LocalModulesResult = await findLocalModules(path.join(base, 'modules'))
         return (
           is.fn(modules.Good) &&
-          (modules.Named as { View?: unknown } | undefined)?.View !== undefined &&
+          modules.Named?.View !== undefined &&
           modules.lowercase === undefined
         )
       },
@@ -193,7 +225,7 @@ export * as NsOnly from './NsOnly.mjs'
     },
     {
       fn: async () => {
-        const modules = await findNodeModules()
+        const modules: TestNodeModules = await findNodeModules()
         const withLib = modules.CoverageTest
         const withoutLib = modules.Nolib
         return (
@@ -215,23 +247,19 @@ export * as NsOnly from './NsOnly.mjs'
           AsObj: { View: () => 2 },
           Unrelated: () => 0,
         }
-        const result = await findThemes(modules, {
+        const result: MyThemeResult | undefined = await findThemes(modules, {
           DIR: dir({ THEMES: path.join(base, 'themes') }),
           NODE_MODULES: nodeModules,
           THEME: 'mytheme',
         })
-        // theme module with an existing object module with a View:
-        // the view is replaced, other props are kept
-        const merged = result?.Merged as { View?: unknown; style?: { a?: unknown } } | undefined
-        const asFn = result?.AsFn as { View?: unknown } | undefined
-        const asObj = result?.AsObj as { style?: { a?: unknown } } | undefined
+        const merged = result?.Merged
+        const asFn = result?.AsFn
+        const asObj = result?.AsObj
         return (
           is.fn(merged?.View) &&
           merged?.View !== modules.Merged.View &&
           merged?.style?.a === 1 &&
-          // existing function module gets the theme object
           asFn?.View !== undefined &&
-          // existing object module is merged with the theme object
           asObj?.style?.a === 1 &&
           result?.Unrelated === undefined
         )
@@ -244,20 +272,17 @@ export * as NsOnly from './NsOnly.mjs'
         const modules = {
           NsTheme: { View: () => 1, style: { a: 1 } },
         }
-        const result = await findThemes(modules, {
+        const result: NsThemeResult | undefined = await findThemes(modules, {
           DIR: dir({ THEMES: path.join(base, 'themes') }),
           NODE_MODULES: nodeModules,
           THEME: 'nstheme',
         })
-        // a namespace export (export * as X) is spread into a plain object,
-        // the theme View overrides the existing one, theme-only props are kept
-        const nsTheme = result?.NsTheme as { View?: unknown; style?: { ns?: unknown } } | undefined
-        // a namespace export without an existing module is also a plain object
-        const nsOnly = result?.NsOnly as { View?: unknown; style?: { only?: unknown } } | undefined
+        const nsTheme = result?.NsTheme
+        const nsOnly = result?.NsOnly
         return (
           Object.prototype.toString.call(nsTheme) === '[object Object]' &&
           is.fn(nsTheme?.View) &&
-          nsTheme?.View !== (modules.NsTheme as { View?: unknown }).View &&
+          nsTheme?.View !== modules.NsTheme.View &&
           nsTheme?.style?.ns === true &&
           Object.prototype.toString.call(nsOnly) === '[object Object]' &&
           is.fn(nsOnly?.View) &&
@@ -295,13 +320,9 @@ export * as NsOnly from './NsOnly.mjs'
       fn: async () => {
         const app = {
           lib: {
-            // a function value
             localfn: () => 1,
-            // a directory that has an index.mjs
             localindex: path.join(base, 'libdir'),
-            // a file without default export but a named export
             libkeyed: path.join(base, 'libkeyed.mjs'),
-            // an object that only contains the key itself
             keyedobj: { keyedobj: () => 4 },
           },
         }
@@ -343,7 +364,8 @@ export * as NsOnly from './NsOnly.mjs'
         const mod = { View: () => 1, Sub: { View: () => 2 } }
         registerModule([name, mod])
         const gt = globalThis as unknown as Record<string, unknown>
-        const ok = is.fn(gt[name]) && is.fn((gt[name] as { Sub?: { View?: unknown } }).Sub?.View)
+        const modValue = gt[name] as { Sub?: { View?: unknown } } | undefined
+        const ok = is.fn(gt[name]) && is.fn(modValue?.Sub?.View)
         delete gt[name]
         return ok
       },
