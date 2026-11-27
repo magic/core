@@ -50,13 +50,6 @@
  */
 
 /**
- * The first argument of an html tag helper:
- * a props object, or a child if children are passed first.
- *
- * @typedef {ModuleProps | VNodeChild | (() => VNodeChild)} TagInput
- */
-
-/**
  * An html tag helper: `div(props, children)`.
  * Parameters are permissive, as tag helpers accept arbitrary vdom.
  *
@@ -70,10 +63,17 @@
  */
 
 /**
+ * The compiled app stylesheet, as produced by the transpile task:
+ * the full css and its minified variant.
+ *
+ * @typedef {{ css: string, minified: string }} CssResult
+ */
+
+/**
  * A hyperapp style app object: `{ state, actions, effects, subscriptions }`,
  * plus whatever the user app or themes add.
  *
- * @typedef {{ state?: { [key: string]: unknown }, actions?: { [key: string]: unknown }, effects?: { [key: string]: unknown }, helpers?: { [key: string]: unknown }, subscriptions?: Subscription[] | Record<string, unknown>, modules?: { [key: string]: unknown }, lib?: { [key: string]: unknown }, pages?: PageObject[], files?: string[], hoisted?: unknown, blog?: string[], View: (page: PageObject, hashes: Hashes) => (state: unknown) => ViewResult, config?: Config, client?: string, css?: { [key: string]: unknown }, hashes?: Hashes, sw?: string, style?: unknown, links?: string[], tags?: { [key: string]: unknown }, init?: unknown, cookies?: { [key: string]: unknown }, dependencies?: { [key: string]: unknown }, lambdas?: { [key: string]: unknown }, build?: { [key: string]: unknown }, static?: { [key: string]: unknown }, server?: { [key: string]: unknown }, [key: string]: unknown }} AppObject
+ * @typedef {{ state?: { [key: string]: unknown }, actions?: { [key: string]: unknown }, effects?: { [key: string]: unknown }, helpers?: { [key: string]: unknown }, subscriptions?: Subscription[] | Record<string, unknown>, modules?: { [key: string]: unknown }, lib?: { [key: string]: unknown }, pages?: PageObject[], files?: string[], hoisted?: string, blog?: string[], View: (page: PageObject, hashes: Hashes) => (state: unknown) => ViewResult, config?: Config, client?: string, css?: CssResult, hashes?: Hashes, sw?: string, style?: unknown[], links?: string[], tags?: { [key: string]: unknown }, init?: unknown, cookies?: { [key: string]: unknown }, dependencies?: { [key: string]: unknown }, lambdas?: { [key: string]: unknown }, build?: { [key: string]: unknown }, static?: { [key: string]: string | Buffer }, server?: { [key: string]: unknown }, [key: string]: unknown }} AppObject
  * @property {{ [key: string]: unknown }} [server]
  */
 

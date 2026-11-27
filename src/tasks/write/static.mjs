@@ -49,7 +49,7 @@ export const writeStatic = async (app, config) => {
 
         const dir = path.join(DIR.PUBLIC, path.dirname(name))
         await fs.mkdirp(dir)
-        await writeFile(/** @type {[string, unknown]} */ (file), config)
+        await writeFile(file, config)
       }),
   )
 }

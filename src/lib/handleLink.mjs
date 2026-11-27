@@ -6,7 +6,7 @@ import { replaceSlashSlash } from './replaceSlashSlash.mjs'
 /** @import { AppObject } from '../types.mjs' */
 
 /**
- * @param {{ app?: { [key: string]: unknown }, href: string, parent?: Record<string, unknown>, WEB_ROOT?: string }} params
+ * @param {{ app?: { links?: string[], [key: string]: unknown }, href: string, parent?: Record<string, unknown>, WEB_ROOT?: string }} params
  * @returns {string}
  */
 export const handleLink = ({ app, href, parent = {}, WEB_ROOT }) => {

@@ -12,7 +12,6 @@ const cwd = process.cwd()
  */
 export const watch = ({ args, ROOT, CONFIG_FILE_PATH, STATIC }) => {
   const watchDirs = args.watch
-  /** @type {string[]} */
   let dirs = [ROOT]
 
   if (!is.array(STATIC)) {

@@ -4,7 +4,7 @@ import { addTrailingSlash } from '../../lib/index.mjs'
 import { apiHandler } from './apiHandler.mjs'
 import { prepareApi } from './prepareApi.mjs'
 
-/** @import { AppObject, Config } from '../../types.mjs' */
+/** @import { AppObject, Config, CssResult } from '../../types.mjs' */
 
 /**
  * @param {AppObject} app
@@ -26,7 +26,7 @@ export const handler = async (app, config) => {
     lambdas: rawLambdas,
     // sw
   } = app
-  const css = /** @type {{ css: string, minified: string }} */ (app.css)
+  const css = /** @type {CssResult} */ (app.css)
 
   const WEB_ROOT = addTrailingSlash(config.WEB_ROOT)
   /** @type {Record<string, unknown>} */
