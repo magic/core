@@ -8,7 +8,7 @@ import is from '@magic/types'
 
 import { replaceSlashSlash, saveImport } from '../../lib/index.mjs'
 
-/** @import { Config, PageObject, ModuleView, NodeError } from '../../types.mjs' */
+/** @import { Config, PageObject, ModuleView, NodeError, ImportedModule } from '../../types.mjs' */
 
 /**
  * @param {{ WEB_ROOT?: string, pageDir: string, state?: Record<string, unknown>, config: Config }} params
@@ -35,7 +35,7 @@ export const preparePage =
       file = file.replace('.html', '.mjs').replace('.htm', '.mjs')
     }
 
-    /** @type {Record<string, unknown> | Error | undefined} */
+    /** @type {ImportedModule | undefined} */
     let pageTmp
     if (!is.empty(transmuted)) {
       const viewString = `export const View = state => [${transmuted.rendered}]`

@@ -7,7 +7,7 @@ import is from '@magic/types'
 
 import { replaceSlashSlash, saveImport } from '../../lib/index.mjs'
 
-/** @import { Config, PageObject, ModuleView } from '../../types.mjs' */
+/** @import { Config, PageObject, ModuleView, ImportedModule } from '../../types.mjs' */
 
 /**
  * @param {{ root?: string, pageDir: string, state?: Record<string, unknown>, config: Config }} params
@@ -41,7 +41,7 @@ export const prepareBlogPost =
     /** @type {string | undefined} */
     let viewString
 
-    /** @type {Record<string, unknown> | Error | undefined} */
+    /** @type {ImportedModule | undefined} */
     let pageTmp
     if (!is.empty(transmuted)) {
       viewString = `export const View = state => BlogPost(state, [${transmuted.rendered}])`

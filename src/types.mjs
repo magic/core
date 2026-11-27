@@ -85,6 +85,14 @@
  */
 
 /**
+ * A module value registered on globalThis by `registerModule()`:
+ * a function, or a plain object.
+ * Submodule views get attached as properties of the registered value.
+ *
+ * @typedef {Function | Record<string, unknown>} RegisteredModule
+ */
+
+/**
  * A page object as produced by the prepare tasks.
  * Keys like `name`, `path`, `file`, `View`, `Head` get added along the way.
  *
@@ -255,7 +263,7 @@
  * The result of `saveImport()` for a user file:
  * either the module namespace, or an Error.
  *
- * @typedef {{ [key: string]: unknown } | Error | null} ImportedModule
+ * @typedef {{ [key: string]: unknown } | Error} ImportedModule
  */
 
 /**
@@ -366,3 +374,48 @@
  *
  * @typedef {((...msg: LogMessage[]) => void) & { error?: (error: Error & { code?: string }, ...msg: unknown[]) => boolean, warn?: (title: string, ...msg: unknown[]) => boolean }} LogLike
  */
+
+/**
+ * A component factory as produced by `component(name)`.
+ *
+ * @typedef {(name: string) => (props?: unknown, children?: unknown) => VNode} ComponentFactory
+ */
+
+/**
+ * The result of `findBuiltins()`: builtin module names mapped to views,
+ * function modules or plain object modules.
+ *
+ * @typedef {{ [key: string]: unknown, Link?: (props?: unknown) => unknown, Page?: { View?: (props?: unknown) => unknown }, component?: ComponentFactory, Header?: { View?: (props?: unknown) => unknown } }} BuiltinsResult
+ */
+
+/**
+ * The result of `findAssetFile(dir)`: mapping from asset file name to its exported module values.
+ *
+ * @typedef {{ [key: string]: unknown, fnExport?: (props?: unknown) => unknown, objExport?: { a?: unknown }, nsExport?: { View?: unknown }, other?: unknown }} AssetFileResult
+ */
+
+/**
+ * The result of `findLocalModules(dir)`: known local modules by name.
+ *
+ * @typedef {{ [key: string]: unknown, Good?: (props?: unknown) => unknown, Named?: { View?: unknown }, lowercase?: unknown }} LocalModulesResult
+ */
+
+/**
+ * A single module entry as found by `findNodeModules()`: the module's own exports,
+ * plus the resolved `lib` path if the package ships a lib file.
+ *
+ * @typedef {{ [key: string]: unknown, lib?: string }} FoundModule
+ */
+
+/**
+ * The result of `findNodeModules()`: module names mapped to found modules.
+ *
+ * @typedef {{ [key: string]: FoundModule }} FoundModules
+ */
+
+/**
+ * A single entry of the result of `findLibraries()`.
+ *
+ * @typedef {{ key: string, lib: unknown }} LibraryEntry
+ */
+

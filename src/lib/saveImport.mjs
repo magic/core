@@ -1,12 +1,14 @@
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+/** @import { ImportedModule } from '../types.mjs' */
+
 /**
  * Import a module from a file path.
  * Returns the module namespace, or the Error, if importing failed.
  *
  * @param {string | URL} p
- * @returns {Promise<{ [key: string]: unknown } | Error>}
+ * @returns {Promise<ImportedModule>}
  */
 export const saveImport = async p => {
   try {
