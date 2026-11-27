@@ -7,7 +7,7 @@ const origin = typeof window !== 'undefined' ? window.location.origin : 'http://
 /** the onclick handler Router Link attaches to local links */
 type RouterOnclick = (
   state: Record<string, unknown>,
-  e: { preventDefault: () => void, currentTarget?: { href: string } } | null | undefined,
+  e: { preventDefault: () => void; currentTarget?: { href: string } } | null | undefined,
 ) => Record<string, unknown>
 
 export default {

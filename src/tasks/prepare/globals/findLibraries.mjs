@@ -171,9 +171,7 @@ export const findLibraries = async (app, modules, { DIR }) => {
 
       const imported = await saveImport(val)
       const namespace =
-        imported instanceof Error
-          ? /** @type {Record<string, unknown>} */ ({})
-          : imported
+        imported instanceof Error ? /** @type {Record<string, unknown>} */ ({}) : imported
 
       if (namespace.default) {
         lib = namespace.default

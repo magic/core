@@ -140,7 +140,8 @@ export const prepare = async (paramApp, config) => {
             const name = replaceSlashSlash(`/${f.replace(dir, '')}`)
 
             // TODO: use streams here
-            ;/** @type {Record<string, string | Buffer>} */ (app.static)[name] = await fs.readFile(f)
+            ;/** @type {Record<string, string | Buffer>} */ (app.static)[name] =
+              await fs.readFile(f)
           })
 
           await Promise.all(staticPromises)
