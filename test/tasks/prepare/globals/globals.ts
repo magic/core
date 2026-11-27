@@ -7,6 +7,7 @@ import fs from '@magic/fs'
 import { is } from '@magic/test'
 
 import { findAssetFile } from '../../../../src/tasks/prepare/globals/findAssetFile.mjs'
+import { findBuiltins } from '../../../../src/tasks/prepare/globals/findBuiltins.mjs'
 import { findLibraries } from '../../../../src/tasks/prepare/globals/findLibraries.mjs'
 import { findLocalModules } from '../../../../src/tasks/prepare/globals/findLocalModules.mjs'
 import { findNodeModules } from '../../../../src/tasks/prepare/globals/findNodeModules.mjs'
@@ -67,6 +68,26 @@ export const AsObj = { View: () => 4, style: { a: 1 } }
 `,
     )
 
+    // theme with a module namespace export (export * as X)
+    await write(
+      path.join(base, 'themes', 'nstheme', 'NsTheme.mjs'),
+      `export const View = () => 5
+export const style = { ns: true }
+`,
+    )
+    await write(
+      path.join(base, 'themes', 'nstheme', 'NsOnly.mjs'),
+      `export const View = () => 6
+export const style = { only: true }
+`,
+    )
+    await write(
+      path.join(base, 'themes', 'nstheme', 'index.mjs'),
+      `export * as NsTheme from './NsTheme.mjs'
+export * as NsOnly from './NsOnly.mjs'
+`,
+    )
+
     // libraries
     await write(path.join(base, 'lib', 'localfile.mjs'), `export default () => 1\n`)
     await write(path.join(base, 'libdir', 'index.mjs'), `export default () => 2\n`)
@@ -117,6 +138,23 @@ export const AsObj = { View: () => 4, style: { a: 1 } }
     }
   },
   tests: [
+    {
+      fn: () => {
+        const modules = findBuiltins()
+        const header = modules.Header as { View?: unknown } | undefined
+        return (
+          // namespace builtins (import * as X) are plain objects with their exports
+          Object.prototype.toString.call(modules.Header) === '[object Object]' &&
+          is.fn(header?.View) &&
+          // function and plain object builtins keep their shape
+          is.fn(modules.Link) &&
+          is.fn(modules.Page?.View) &&
+          is.fn(modules.component)
+        )
+      },
+      expect: true,
+      info: 'findBuiltins spreads module namespace builtins into plain objects',
+    },
     {
       fn: async () => {
         const modules = await findAssetFile(path.join(base, 'assets'))
@@ -200,6 +238,34 @@ export const AsObj = { View: () => 4, style: { a: 1 } }
       },
       expect: true,
       info: 'findThemes merges theme modules into existing modules',
+    },
+    {
+      fn: async () => {
+        const modules = {
+          NsTheme: { View: () => 1, style: { a: 1 } },
+        }
+        const result = await findThemes(modules, {
+          DIR: dir({ THEMES: path.join(base, 'themes') }),
+          NODE_MODULES: nodeModules,
+          THEME: 'nstheme',
+        })
+        // a namespace export (export * as X) is spread into a plain object,
+        // the theme View overrides the existing one, theme-only props are kept
+        const nsTheme = result?.NsTheme as { View?: unknown; style?: { ns?: unknown } } | undefined
+        // a namespace export without an existing module is also a plain object
+        const nsOnly = result?.NsOnly as { View?: unknown; style?: { only?: unknown } } | undefined
+        return (
+          Object.prototype.toString.call(nsTheme) === '[object Object]' &&
+          is.fn(nsTheme?.View) &&
+          nsTheme?.View !== (modules.NsTheme as { View?: unknown }).View &&
+          nsTheme?.style?.ns === true &&
+          Object.prototype.toString.call(nsOnly) === '[object Object]' &&
+          is.fn(nsOnly?.View) &&
+          nsOnly?.style?.only === true
+        )
+      },
+      expect: true,
+      info: 'findThemes spreads module namespace theme exports into plain objects',
     },
     {
       fn: async () => {
