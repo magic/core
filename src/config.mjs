@@ -276,7 +276,7 @@ export const runConfig = async (args = {}) => {
     conf.IGNORED_STATIC = [conf.IGNORED_STATIC]
   }
 
-  conf.IGNORED_STATIC = conf.IGNORED_STATIC.map((/** @type {string} */ st) => {
+  conf.IGNORED_STATIC = conf.IGNORED_STATIC.map(st => {
     if (!st.startsWith('.')) {
       st = '.' + st
     }

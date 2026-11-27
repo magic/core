@@ -17,7 +17,7 @@ export const View = props => {
     p.class.active = true
   }
 
-  /** @type {unknown} */
+  /** @type {unknown[] | import('@magic/hyperapp').VNode} */
   let children = []
   const active = !collapse || url.includes(to ?? 'undefined')
 

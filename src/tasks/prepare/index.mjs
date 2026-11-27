@@ -28,7 +28,7 @@ import { prepareThemes } from './themes.mjs'
 export const prepare = async (paramApp, config) => {
   /** @type {AppObject} */
   let app = /** @type {AppObject} */ ({
-    .../** @type {Record<string, unknown>} */ (defaultApp),
+    ...defaultApp,
     ...paramApp,
   })
 
@@ -40,10 +40,10 @@ export const prepare = async (paramApp, config) => {
     )
   }
 
-  app.files = /** @type {string[]} */ (await getPages({ dir: config.DIR.PAGES, root: config.ROOT }))
+  app.files = await getPages({ dir: config.DIR.PAGES, root: config.ROOT })
 
   // collect the pages, create their states
-  app.pages = /** @type {PageObject[]} */ (await preparePages(app, config))
+  app.pages = await preparePages(app, config)
 
   const { modules, libs } = await prepareGlobals(app, config)
 
@@ -60,24 +60,22 @@ export const prepare = async (paramApp, config) => {
   app.state = state
 
   if (config.BLOG_DIR) {
-    app.blog = /** @type {string[]} */ (await getBlog(config))
+    app.blog = await getBlog(config)
 
     const { posts, index } = await prepareBlog(app, config)
 
     state.blog = index
 
-    app.pages = [...app.pages, .../** @type {PageObject[]} */ (posts)]
+    app.pages = [...app.pages, ...posts]
   }
 
   // collect all page states, actions, effects, helpers and subscriptions
-  ;/** @type {PageObject[]} */ (app.pages).forEach(page => {
+  app.pages?.forEach(page => {
     if (page.state && !is.empty(page.state)) {
       state.pages = state.pages || {}
 
       // filter page.state that is equal to already existing global state
-      const tmpPageState = Object.entries(
-        /** @type {Record<string, unknown>} */ (page.state),
-      ).filter(([k, v]) => state[k] !== v)
+      const tmpPageState = Object.entries(page.state).filter(([k, v]) => state[k] !== v)
 
       ;/** @type {Record<string, unknown>} */ (state.pages)[String(page.name)] =
         Object.fromEntries(tmpPageState)
@@ -106,27 +104,21 @@ export const prepare = async (paramApp, config) => {
         `page: ${page.name}`,
         'using app.helpers is deprecated, use actions, effects or lib',
       )
-      app.helpers = /** @type {Record<string, unknown>} */ (
-        deep.merge(
-          /** @type {Record<string, unknown>} */ (app.helpers),
-          /** @type {Record<string, unknown>} */ (page.helpers),
-        )
+      app.helpers = deep.merge(
+        /** @type {Record<string, unknown>} */ (app.helpers),
+        /** @type {Record<string, unknown>} */ (page.helpers),
       )
     }
 
     if (!is.empty(page.cookies)) {
-      app.cookies = /** @type {Record<string, unknown>} */ (
-        deep.merge(
-          /** @type {Record<string, unknown>} */ (app.cookies),
-          /** @type {Record<string, unknown>} */ (page.cookies),
-        )
+      app.cookies = deep.merge(
+        /** @type {Record<string, unknown>} */ (app.cookies),
+        /** @type {Record<string, unknown>} */ (page.cookies),
       )
     }
 
     if (!is.empty(page.init)) {
-      app.init = /** @type {unknown} */ (
-        deep.merge(/** @type {unknown} */ (app.init), /** @type {unknown} */ (page.init))
-      )
+      app.init = deep.merge(app.init, page.init)
     }
   })
 
@@ -137,10 +129,7 @@ export const prepare = async (paramApp, config) => {
 
   try {
     const staticDirsRaw = config.DIR.STATIC
-    /** @type {string[]} */
-    const staticDirs = is.array(staticDirsRaw)
-      ? /** @type {string[]} */ (staticDirsRaw)
-      : [/** @type {string} */ (staticDirsRaw)]
+    const staticDirs = is.array(staticDirsRaw) ? staticDirsRaw : [staticDirsRaw]
 
     await Promise.all(
       staticDirs.map(async dir => {

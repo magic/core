@@ -7,6 +7,7 @@ import path from 'node:path'
  * @param {string} args.themeName
  * @param {import('../types.mjs').ConfigDir} args.DIR
  * @param {string} args.NODE_MODULES
+ * @returns {string[]}
  */
 export const getThemeLocations = ({ dirName, themeName, DIR, NODE_MODULES }) => [
   // first look if we have this theme preinstalled in @magic, if so, merge it into the styles

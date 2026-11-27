@@ -7,7 +7,7 @@ import is from '@magic/types'
 
 import { saveImport, getThemeLocations } from '../lib/index.mjs'
 
-/** @import { Config, AppObject, PageObject, Hashes, ViewResult } from '../types.mjs' */
+/** @import { Config, AppObject, PageObject, Hashes, ViewResult, NodeError } from '../types.mjs' */
 
 const url = new URL(import.meta.url)
 const dirName = path.dirname(url.pathname)
@@ -32,7 +32,6 @@ const App = async config => {
 
   const rawTheme = config.THEME
 
-  /** @type {string[]} */
   const THEME = is.array(rawTheme) ? rawTheme : is.string(rawTheme) ? [rawTheme] : []
 
   /** @type {{ state: Record<string, unknown>, actions: Record<string, unknown>, effects: Record<string, unknown>, subscriptions: Record<string, unknown> }} */
@@ -56,7 +55,7 @@ const App = async config => {
           const theme = await saveImport(location)
 
           if (theme instanceof Error) {
-            const themeCode = /** @type {{ code?: string }} */ (theme).code
+            const themeCode = /** @type {NodeError} */ (theme).code
             if (!themeCode || !themeCode.includes('MODULE_NOT_FOUND')) {
               if (theme.name === 'SyntaxError') {
                 log.error(

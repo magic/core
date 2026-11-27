@@ -42,7 +42,7 @@ export const findModuleStyles = (modules, vars, parent) => {
           if (is.array(style)) {
             /** @type {Record<string, unknown>} */
             let s = {}
-            for (const rawItem of /** @type {unknown[]} */ (style)) {
+            for (const rawItem of style) {
               const item = is.fn(rawItem)
                 ? /** @type {(v: unknown) => unknown} */ (rawItem)(vars)
                 : rawItem

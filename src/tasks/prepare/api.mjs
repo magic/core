@@ -17,7 +17,7 @@ export const prepareApi = async (app, config) => {
   const apiDirResolved = DIR.API
 
   const moduleLambdas = Object.entries(app.modules ?? {})
-    .filter(([_, dep]) => !!(/** @type {Record<string, unknown>} */ (dep).server))
+    .filter(([_, dep]) => is.objectNative(dep) && !!dep.server)
     .map(([name, dep]) => [name.toLowerCase(), /** @type {Record<string, unknown>} */ (dep).server])
 
   const pageLambdas = (app.pages ?? [])

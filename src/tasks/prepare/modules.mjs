@@ -14,9 +14,7 @@ export const prepareModule =
     const lowerName = name.toLowerCase()
 
     /** @type {Record<string, unknown>} */
-    const glob = /** @type {Record<string, unknown>} */ (
-      component.global || component.globals || {}
-    )
+    const glob = component.global || component.globals || {}
 
     /** @type {Record<string, unknown>} */
     const tempState = {}

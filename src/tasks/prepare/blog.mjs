@@ -85,7 +85,7 @@ export const prepareBlog = async (app, config) => {
         }
 
         if (post) {
-          index[year][month][day].push(/** @type {BlogPostEntry} */ (post))
+          index[year][month][day].push(post)
         }
       }
 
