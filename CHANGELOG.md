@@ -2,7 +2,12 @@
 
 ##### 0.0.165 - unreleased
 
-...
+- prepare/globals: spread module namespace objects (eg `export * as X`) into plain objects in builtins and themes
+- prepare/globals: registerModule skips invalid module values instead of crashing
+- types: shared result typedefs for prepare tasks (BuiltinsResult, FoundModules, CssResult, ImportedModule, ...)
+- types: tighten AppObject fields (css, static, hoisted, style), ImportedModule no longer includes null
+- swc: visit overloads distinguish single node and node list inputs
+- modules: Router View and Link typed as returning VNode
 
 ##### 0.0.164
 
