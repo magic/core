@@ -23,8 +23,14 @@ const noopTypes = [
  * Visit an SWC AST node (or list of nodes) in place,
  * tracking which modules and object members are used.
  *
- * @param {{ parent: SwcNode | (SwcNode | undefined)[] | undefined, app: AppObject, used: UsedObject }} params
+ * @overload
+ * @param {{ parent: SwcNode | undefined, app: AppObject, used: UsedObject }} params
  * @returns {SwcNode | undefined}
+ * @overload
+ * @param {{ parent: (SwcNode | undefined)[] | undefined, app: AppObject, used: UsedObject }} params
+ * @returns {(SwcNode | undefined)[]}
+ * @param {{ parent: SwcNode | (SwcNode | undefined)[] | undefined, app: AppObject, used: UsedObject }} params
+ * @returns {SwcNode | (SwcNode | undefined)[] | undefined}
  */
 const visit = ({ parent, app, used }) => {
   if (!parent) {
@@ -33,7 +39,7 @@ const visit = ({ parent, app, used }) => {
 
   if (is.array(parent)) {
     const list = parent.map(n => visit({ parent: n, app, used }))
-    return /** @type {SwcNode} */ (/** @type {unknown} */ (list))
+    return list
   }
 
   if (parent.type === 'VariableDeclaration') {
@@ -47,7 +53,7 @@ const visit = ({ parent, app, used }) => {
     parent.left = visit({ parent: parent.left, app, used })
   } else if (parent.type === 'ArrowFunctionExpression') {
     if (parent.params) {
-      parent.params = /** @type {SwcNode[]} */ (visit({ parent: parent.params, app, used }))
+      parent.params = visit({ parent: parent.params, app, used })
       parent.body = visit({ parent: parent.body, app, used })
     } else {
       const body = parent.body ?? {}
@@ -132,7 +138,7 @@ const visit = ({ parent, app, used }) => {
       return quasi
     })
   } else if (parent.type === 'SpreadElement') {
-    parent.arguments = /** @type {SwcNode[]} */ (visit({ parent: parent.arguments, app, used }))
+    parent.arguments = visit({ parent: parent.arguments, app, used })
   } else if (parent.type === 'BlockStatement') {
     parent.stmts = (parent.stmts ?? []).map(stmt => visit({ parent: stmt, app, used }))
   } else if (parent.type === 'ReturnStatement') {
@@ -178,7 +184,7 @@ const visit = ({ parent, app, used }) => {
     parent.update = visit({ parent: parent.update, app, used })
     parent.body = visit({ parent: parent.body, app, used })
   } else if (parent.type === 'FunctionExpression') {
-    parent.params = /** @type {SwcNode[]} */ (visit({ parent: parent.params, app, used }))
+    parent.params = visit({ parent: parent.params, app, used })
     parent.body = visit({ parent: parent.body, app, used })
     parent.decorators = visit({ parent: parent.decorators, app, used })
   } else if (parent.type === 'Parameter') {
@@ -195,21 +201,15 @@ const visit = ({ parent, app, used }) => {
   } else if (parent.type === 'BreakStatement') {
     parent.label = visit({ parent: parent.label, app, used })
   } else if (parent.type === 'SequenceExpression') {
-    parent.expressions = /** @type {(SwcNode | undefined)[] | undefined} */ (
-      visit({ parent: parent.expressions, app, used })
-    )
+    parent.expressions = visit({ parent: parent.expressions, app, used })
   } else if (parent.type === 'ContinueStatement') {
     parent.label = visit({ parent: parent.label, app, used })
   } else if (parent.type === 'ImportDeclaration') {
-    parent.specifiers = /** @type {(SwcNode | undefined)[] | undefined} */ (
-      visit({ parent: parent.specifiers, app, used })
-    )
+    parent.specifiers = visit({ parent: parent.specifiers, app, used })
   } else if (parent.type === 'ImportSpecifier') {
     parent.local = visit({ parent: parent.local, app, used })
   } else if (parent.type === 'ExportNamedDeclaration') {
-    parent.specifiers = /** @type {(SwcNode | undefined)[] | undefined} */ (
-      visit({ parent: parent.specifiers, app, used })
-    )
+    parent.specifiers = visit({ parent: parent.specifiers, app, used })
   } else if (parent.type === 'ExportSpecifier') {
     parent.orig = visit({ parent: parent.orig, app, used })
   } else if (parent.type && noopTypes.includes(parent.type)) {
@@ -218,7 +218,7 @@ const visit = ({ parent, app, used }) => {
     log.warn('unexpected parent type', parent.type, /** @type {string} */ (parent))
   }
 
-  return /** @type {SwcNode} */ (parent)
+  return parent
 }
 
 /**

@@ -90,7 +90,7 @@ const removeUnusedFromBlock = (block, usedModules, usedModuleVars) => {
     return
   }
 
-  const blockNode = /** @type {SwcBlock} */ (/** @type {unknown} */ (block))
+  const blockNode = /** @type {SwcBlock} */ (block)
   blockNode.stmts = blockNode.stmts.filter(stmt => {
     // Only process variable declarations
     if (stmt.type !== 'VariableDeclaration') {

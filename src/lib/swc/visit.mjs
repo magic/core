@@ -28,17 +28,23 @@ export const used = {
  * rewrites links in `source`/`img` calls and KeyValueProperties,
  * tracks used modules, and removes CHECK_PROPS calls.
  *
- * @param {{ app: AppObject, config: Config, parent: SwcNode | (SwcNode | undefined)[] | undefined, par?: SwcNode | (SwcNode | undefined)[] }} params
+ * @overload
+ * @param {{ app: AppObject, config: Config, parent: SwcNode | undefined, par?: SwcNode | (SwcNode | undefined)[] }} params
  * @returns {SwcNode | undefined}
+ * @overload
+ * @param {{ app: AppObject, config: Config, parent: (SwcNode | undefined)[] | undefined, par?: SwcNode | (SwcNode | undefined)[] }} params
+ * @returns {(SwcNode | undefined)[]}
+ * @param {{ app: AppObject, config: Config, parent: SwcNode | (SwcNode | undefined)[] | undefined, par?: SwcNode | (SwcNode | undefined)[] }} params
+ * @returns {SwcNode | (SwcNode | undefined)[] | undefined}
  */
 export const visit = ({ app, config, parent }) => {
   if (!parent) {
-    return /** @type {SwcNode | undefined} */ (parent)
+    return parent
   }
 
   if (Array.isArray(parent)) {
     const list = parent.map(n => visit({ par: parent, parent: n, app, config }))
-    return /** @type {SwcNode} */ (/** @type {unknown} */ (list))
+    return list
   }
 
   if (parent.type === 'VariableDeclaration') {
@@ -61,9 +67,7 @@ export const visit = ({ app, config, parent }) => {
     parent.left = visit({ par: parent, parent: parent.left, app, config })
   } else if (parent.type === 'ArrowFunctionExpression') {
     if (parent.params) {
-      parent.params = /** @type {SwcNode[]} */ (
-        visit({ par: parent, parent: parent.params, app, config })
-      )
+      parent.params = visit({ par: parent, parent: parent.params, app, config })
       parent.body = visit({ par: parent, parent: parent.body, app, config })
     } else {
       const body = parent.body ?? {}
@@ -300,9 +304,7 @@ export const visit = ({ app, config, parent }) => {
       return quasi
     })
   } else if (parent.type === 'SpreadElement') {
-    parent.arguments = /** @type {SwcNode[]} */ (
-      visit({ par: parent, parent: parent.arguments, app, config })
-    )
+    parent.arguments = visit({ par: parent, parent: parent.arguments, app, config })
   } else if (parent.type === 'BlockStatement') {
     parent.stmts = (parent.stmts ?? []).map(stmt =>
       visit({ par: parent, parent: stmt, app, config }),
@@ -376,9 +378,7 @@ export const visit = ({ app, config, parent }) => {
     parent.update = visit({ par: parent, parent: parent.update, app, config })
     parent.body = visit({ par: parent, parent: parent.body, app, config })
   } else if (parent.type === 'FunctionExpression') {
-    parent.params = /** @type {SwcNode[]} */ (
-      visit({ par: parent, parent: parent.params, app, config })
-    )
+    parent.params = visit({ par: parent, parent: parent.params, app, config })
     parent.body = visit({ par: parent, parent: parent.body, app, config })
     parent.decorators = visit({ par: parent, parent: parent.decorators, app, config })
   } else if (parent.type === 'FunctionBody') {

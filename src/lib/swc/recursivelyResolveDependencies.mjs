@@ -48,7 +48,7 @@ export const recursivelyResolveDependencies = async ({ app, config: _config }) =
 
     const ast = await swc.parse(rootCode + hoistedString)
     const usedInRoot = resolveDependencies({ parent: /** @type {SwcNode} */ (ast), app })
-    totalUsed = mergeUsed(/** @type {Record<string, unknown>} */ (usedInRoot), totalUsed)
+    totalUsed = mergeUsed(usedInRoot, totalUsed)
   }
 
   {
@@ -60,7 +60,7 @@ export const recursivelyResolveDependencies = async ({ app, config: _config }) =
         parent: /** @type {SwcNode} */ (pageAst),
         app,
       })
-      totalUsed = mergeUsed(/** @type {Record<string, unknown>} */ (usedInPage), totalUsed)
+      totalUsed = mergeUsed(usedInPage, totalUsed)
     }
   }
 
@@ -76,7 +76,7 @@ export const recursivelyResolveDependencies = async ({ app, config: _config }) =
       parent: /** @type {SwcNode} */ (ast),
       app,
     })
-    totalUsed = mergeUsed(/** @type {Record<string, unknown>} */ (usedInFunctions), totalUsed)
+    totalUsed = mergeUsed(usedInFunctions, totalUsed)
   }
 
   await Promise.all(
@@ -105,9 +105,7 @@ export const recursivelyResolveDependencies = async ({ app, config: _config }) =
 
       const ast = await swc.parse(viewString)
       /** @type {Record<string, unknown>} */
-      let usedInModule = /** @type {Record<string, unknown>} */ (
-        resolveDependencies({ parent: /** @type {SwcNode} */ (ast), app })
-      )
+      let usedInModule = resolveDependencies({ parent: /** @type {SwcNode} */ (ast), app })
       await Promise.all(
         subViews.map(async subView => {
           const subAst = await swc.parse(subView)
@@ -115,10 +113,7 @@ export const recursivelyResolveDependencies = async ({ app, config: _config }) =
             parent: /** @type {SwcNode} */ (subAst),
             app,
           })
-          usedInModule = mergeUsed(
-            /** @type {Record<string, unknown>} */ (usedInSubModule),
-            usedInModule,
-          )
+          usedInModule = mergeUsed(usedInSubModule, usedInModule)
         }),
       )
 
@@ -131,11 +126,9 @@ export const recursivelyResolveDependencies = async ({ app, config: _config }) =
     (app.pages ?? []).map(async page => {
       const pageView = /** @type {ModuleView} */ (page.View).toString()
       const ast = await swc.parse(pageView)
-      const usedInPage = /** @type {Record<string, unknown>} */ (
-        resolveDependencies({ parent: /** @type {SwcNode} */ (ast), app })
-      )
+      const usedInPage = resolveDependencies({ parent: /** @type {SwcNode} */ (ast), app })
 
-      const usedModules = /** @type {string[]} */ (usedInPage.modules)
+      const usedModules = usedInPage.modules
       usedModules.forEach(moduleName =>
         mergeSubModules({
           used: usedInPage,
