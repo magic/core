@@ -30,9 +30,9 @@ export const handler = async (app, config) => {
 
   const WEB_ROOT = addTrailingSlash(config.WEB_ROOT)
   /** @type {Record<string, unknown>} */
-  const statObj = /** @type {Record<string, unknown>} */ (stat ?? {})
+  const statObj = stat ?? {}
 
-  const lambdas = await prepareApi(/** @type {Record<string, unknown>} */ (rawLambdas ?? {}))
+  const lambdas = await prepareApi(rawLambdas ?? {})
 
   return async (req, res) => {
     const url = new URL(req.url ?? '/', `http://${HOST}`)

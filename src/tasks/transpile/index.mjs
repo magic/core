@@ -10,7 +10,7 @@ import style from './css.mjs'
 import html from './html.mjs'
 import js from './js.mjs'
 
-/** @import { AppObject, Config, Hashes, ScriptSrc, PageObject } from '../../types.mjs' */
+/** @import { AppObject, Config, Hashes } from '../../types.mjs' */
 
 /**
  * Throws on failure. the caller (runCmd -> build) catches the error,
@@ -46,11 +46,11 @@ export const transpile = async (app, config) => {
   app.client = code
   app.sw = serviceWorker
 
-  const cssResult = await style(/** @type {unknown} */ (app.style), config.THEME_VARS)
+  const cssResult = await style(app.style, config.THEME_VARS)
   if (!cssResult) {
     throw error('E_TRANSPILE', 'style() did not return css')
   }
-  const css = /** @type {{ css: string, minified: string }} */ (cssResult)
+  const css = cssResult
 
   if (!is.empty(PREPEND_CSS)) {
     const prependStyles = PREPEND_CSS.map(addEmbeddedCss).join('\n')
@@ -99,14 +99,14 @@ export const transpile = async (app, config) => {
       hashes[String(page.name)] = page.hash
     })
 
-  app.pages = /** @type {PageObject[]} */ (pages)
+  app.pages = pages
 
   // const ignored = config.IGNORED_STATIC
 
   const included = INCLUDED_HASH_EXTENSIONS
 
   if (included.length) {
-    Object.entries(/** @type {Record<string, unknown>} */ (app.static ?? {}))
+    Object.entries(app.static ?? {})
       .filter(([name]) => included.includes(path.extname(name)) || included.includes(name))
       .sort(([a], [b]) => (a > b ? 1 : -1))
       .forEach(([name, val]) => {
@@ -114,13 +114,13 @@ export const transpile = async (app, config) => {
       })
   }
 
-  app.static = /** @type {Record<string, string>} */ (app.static ?? {})
+  app.static = app.static ?? {}
   app.static[`/${HASH_FILE_NAME}`] = JSON.stringify(app.hashes, null, 2)
 
   const staticUrls = Object.keys(app.static)
   /** @type {Set<string>} */
-  const linkSet = new Set(/** @type {string[]} */ (app.links ?? []))
-  const links = /** @type {string[]} */ ([...linkSet])
+  const linkSet = new Set(app.links ?? [])
+  const links = [...linkSet]
 
   if (!NO_CHECK_LINKS) {
     const ignoredLinks = /** @type {string[] | undefined} */ (NO_CHECK_LINKS_LIST) || []
@@ -135,7 +135,7 @@ export const transpile = async (app, config) => {
         noRemote: /** @type {boolean | undefined} */ (noRemote),
         root,
         ignoredLinks,
-        dev: /** @type {boolean} */ (IS_DEV),
+        dev: IS_DEV,
       })
 
       if (unresolvedLinks.length) {
@@ -154,7 +154,7 @@ export const transpile = async (app, config) => {
         noRemote: /** @type {boolean | undefined} */ (noRemote),
         ignoredLinks,
         root,
-        dev: /** @type {boolean} */ (IS_DEV),
+        dev: IS_DEV,
       })
     }
   }
