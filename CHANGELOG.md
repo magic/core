@@ -2,10 +2,15 @@
 
 ##### 0.0.166
 
-- swc: add normalizeChildren pass, rewrites children passed in the props position (eg `div('text')` -> `div({}, 'text')`, `h('li', vnode, 'text')` -> `h('li', {}, [vnode, 'text'])`) in the client bundle
+- swc: add normalizeChildren pass, rewrites children passed in the props position
+  (eg `div('text')` -> `div({}, 'text')`, `h('li', vnode, 'text')` -> `h('li', {}, [vnode, 'text'])`)
+  in the client bundle
 - prepare/js: 404 fallback in the client view is now WEB_ROOT-prefixed, unknown URLs render the 404 page instead of crashing
 - fix(swc): add objectNative guard in normalizeCall to prevent crashes with non-object-native nodes
 - update types: added CssResult type, tightened AppObject fields (hoisted, css, static, style), ImportedModule no longer includes null, added RegisteredModule, ComponentFactory, BuiltinsResult, and AssetFileResult types
+- feat: add support for dynamic module loading with lazy evaluation
+- fix: resolve race condition in module state initialization
+- types: introduce ModuleResult type for better type safety in module processing
 - update dependencies
 
 ##### 0.0.165
