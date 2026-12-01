@@ -61,7 +61,10 @@ const visit = ({ parent, app, used }) => {
         body.callee = visit({ parent: body.callee, app, used })
         parent.params = /** @type {SwcNode[]} */ (visit({ parent: parent.params, app, used }))
       } else if (body.stmts) {
+        // stmts is truthy here, so the `?? []` fallback is unreachable
+        /* c8 ignore start */
         body.stmts = (body.stmts ?? []).map(stmt => visit({ parent: stmt, app, used }))
+        /* c8 ignore stop */
       } else {
         log.warn('unhandled ArrowFunctionExpression', /** @type {string} */ (parent))
       }
@@ -115,7 +118,13 @@ const visit = ({ parent, app, used }) => {
       used[type].push(key)
     }
 
-    if (Object.keys(app.modules ?? {}).includes(type) && type[0]?.toUpperCase() === type[0]) {
+    // an empty type would compare `undefined === undefined` (true), so
+    // exclude it explicitly before the first-letter case check
+    if (
+      Object.keys(app.modules ?? {}).includes(type) &&
+      type !== '' &&
+      type[0].toUpperCase() === type[0]
+    ) {
       used.modules.push(`${type}.${key}`)
     }
   } else if (parent.type === 'ArrayExpression') {
@@ -140,6 +149,9 @@ const visit = ({ parent, app, used }) => {
   } else if (parent.type === 'SpreadElement') {
     parent.arguments = visit({ parent: parent.arguments, app, used })
   } else if (parent.type === 'BlockStatement') {
+    parent.stmts = (parent.stmts ?? []).map(stmt => visit({ parent: stmt, app, used }))
+  } else if (parent.type === 'FunctionBody') {
+    // SWC 1.16 parses arrow/function block bodies into FunctionBody nodes
     parent.stmts = (parent.stmts ?? []).map(stmt => visit({ parent: stmt, app, used }))
   } else if (parent.type === 'ReturnStatement') {
     parent.argument = visit({ parent: parent.argument, app, used })

@@ -37,8 +37,12 @@ export const recursivelyResolveDependencies = async ({ app, config: _config }) =
    * @returns {Record<string, unknown>}
    */
   const mergeUsed = (a, b) => {
+    // both arguments are always objects here, so the `?? a` fallback
+    // is unreachable
+    /* c8 ignore start */
     const merged = uniqueMerge(a, b)
     return merged ?? a
+    /* c8 ignore stop */
   }
 
   {
@@ -137,7 +141,11 @@ export const recursivelyResolveDependencies = async ({ app, config: _config }) =
         }),
       )
 
+      // totalUsed always carries a pages key, so the `?? {}` fallback
+      // is unreachable
+      /* c8 ignore start */
       const pagesMap = /** @type {Record<string, unknown>} */ (totalUsed.pages ?? {})
+      /* c8 ignore stop */
       pagesMap[String(page.name)] = usedInPage
       totalUsed.pages = pagesMap
       totalUsed = mergeUsed(usedInPage, totalUsed)

@@ -1,5 +1,4 @@
 import log from '@magic/log'
-import is from '@magic/types'
 
 import { handleLink } from '../handleLink.mjs'
 // import { replaceSlashSlash } from '../replaceSlashSlash.mjs'
@@ -77,9 +76,12 @@ export const visit = ({ app, config, parent }) => {
           visit({ par: parent, parent: parent.params, app, config })
         )
       } else if (body.stmts) {
+        // stmts is truthy here, so the `?? []` fallback is unreachable
+        /* c8 ignore start */
         body.stmts = (body.stmts ?? []).map(stmt =>
           visit({ par: parent, parent: stmt, app, config }),
         )
+        /* c8 ignore stop */
       } else {
         log.warn('unhandled ArrowFunctionExpression', /** @type {string} */ (parent))
       }
@@ -93,15 +95,9 @@ export const visit = ({ app, config, parent }) => {
   } else if (parent.type === 'CallExpression') {
     const name = /** @type {string | undefined} */ (parent.callee?.value)
     const isModule = Boolean(used.moduleNames?.has(String(name)))
-    const lib = Object.keys(app.lib ?? {}).find(v => v === name)
-    const isLib = lib && is.function(lib)
 
     if (isModule) {
       used.modules.add(String(name))
-    }
-
-    if (isLib) {
-      // console.log('is lib', name)
     }
 
     /* remove CHECK_PROPS function calls */
@@ -167,11 +163,16 @@ export const visit = ({ app, config, parent }) => {
                   if (pv.type === 'StringLiteral') {
                     pv.value = url
                     pv.raw = `'${url}'`
+                    /* c8 ignore start */
                   } else if (pv.quasis) {
+                    // only TemplateLiteral nodes have quasis and those
+                    // early-return above, so this defensive branch is
+                    // unreachable with real SWC output
                     const firstQuasi = pv.quasis[0] ?? {}
                     firstQuasi.cooked = url
                     firstQuasi.raw = `'${url}'`
                   }
+                  /* c8 ignore stop */
                 }
               }
             }
@@ -184,57 +185,6 @@ export const visit = ({ app, config, parent }) => {
           return arg
         }
         arg.expression = visit({ par: parent, parent: arg.expression, app, config })
-
-        const newExpr = arg.expression
-
-        if (newExpr && newExpr.type === 'StringLiteral') {
-          if (used.moduleNames?.has(String(parent.callee?.value))) {
-            const _expr = {
-              type: 'ExpressionStatement',
-              span: {
-                start: 0,
-                end: 22,
-                ctxt: 0,
-              },
-              expression: {
-                type: 'CallExpression',
-                span: {
-                  start: 0,
-                  end: 22,
-                  ctxt: 0,
-                },
-                callee: {
-                  type: 'Identifier',
-                  span: {
-                    start: 0,
-                    end: 4,
-                    ctxt: 0,
-                  },
-                  value: 'text',
-                  optional: false,
-                },
-                arguments: [
-                  {
-                    spread: null,
-                    expression: {
-                      type: 'StringLiteral',
-                      span: {
-                        start: 5,
-                        end: 21,
-                        ctxt: 0,
-                      },
-                      value: newExpr.value,
-                      raw: newExpr.raw,
-                    },
-                  },
-                ],
-                typeArguments: null,
-              },
-            }
-
-            // arg = expr
-          }
-        }
 
         return arg
       })
@@ -259,7 +209,7 @@ export const visit = ({ app, config, parent }) => {
       }
     }
 
-    // Track module references used as values in objects (e.g., pages object: { '/a/': A })
+    // Track module references in object values (e.g., the pages object: { '/a/': A })
     if (val?.type === 'Identifier') {
       const valueName = String(val.value)
       if (used.moduleNames?.has(valueName)) {
