@@ -1,6 +1,2 @@
-export function saveImport(p: string | URL): Promise<
-  | {
-      [key: string]: unknown
-    }
-  | Error
->
+export function saveImport(p: string | URL): Promise<ImportedModule>
+import type { ImportedModule } from '../types.mjs'

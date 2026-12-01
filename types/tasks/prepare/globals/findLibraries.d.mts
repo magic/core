@@ -7,11 +7,7 @@ export function findLibraries(
     DIR: ConfigDir
     ROOT?: string
   },
-): Promise<
-  {
-    key: string
-    lib: unknown
-  }[]
->
+): Promise<LibraryEntry[]>
 import type { AppObject } from '../../../types.mjs'
 import type { ConfigDir } from '../../../types.mjs'
+import type { LibraryEntry } from '../../../types.mjs'

@@ -39,11 +39,6 @@ export type ModuleView = {
   [key: string]: unknown
 }
 /**
- * The first argument of an html tag helper:
- * a props object, or a child if children are passed first.
- */
-export type TagInput = ModuleProps | VNodeChild | (() => VNodeChild)
-/**
  * An html tag helper: `div(props, children)`.
  * Parameters are permissive, as tag helpers accept arbitrary vdom.
  */
@@ -63,6 +58,14 @@ export type Subscription =
       },
     ) => (() => void) | boolean | void)
   | string
+/**
+ * The compiled app stylesheet, as produced by the transpile task:
+ * the full css and its minified variant.
+ */
+export type CssResult = {
+  css: string
+  minified: string
+}
 /**
  * A hyperapp style app object: `{ state, actions, effects, subscriptions }`,
  * plus whatever the user app or themes add.
@@ -89,17 +92,15 @@ export type AppObject = {
   }
   pages?: PageObject[]
   files?: string[]
-  hoisted?: unknown
+  hoisted?: string
   blog?: string[]
   View: (page: PageObject, hashes: Hashes) => (state: unknown) => ViewResult
   config?: Config
   client?: string
-  css?: {
-    [key: string]: unknown
-  }
+  css?: CssResult
   hashes?: Hashes
   sw?: string
-  style?: unknown
+  style?: unknown[]
   links?: string[]
   tags?: {
     [key: string]: unknown
@@ -118,7 +119,7 @@ export type AppObject = {
     [key: string]: unknown
   }
   static?: {
-    [key: string]: unknown
+    [key: string]: string | Buffer
   }
   server?: {
     [key: string]: unknown
@@ -145,6 +146,12 @@ export type ModuleDecl = {
   propTypes?: unknown
   [key: string]: unknown
 }
+/**
+ * A module value registered on globalThis by `registerModule()`:
+ * a function, or a plain object.
+ * Submodule views get attached as properties of the registered value.
+ */
+export type RegisteredModule = Function | Record<string, unknown>
 /**
  * A page object as produced by the prepare tasks.
  * Keys like `name`, `path`, `file`, `View`, `Head` get added along the way.
@@ -366,7 +373,6 @@ export type ImportedModule =
       [key: string]: unknown
     }
   | Error
-  | null
 /**
  * A theme module export: `{ state, actions, effects, subscriptions }`.
  */
@@ -509,4 +515,69 @@ export type LogLike = ((...msg: LogMessage[]) => void) & {
     ...msg: unknown[]
   ) => boolean
   warn?: (title: string, ...msg: unknown[]) => boolean
+}
+/**
+ * A component factory as produced by `component(name)`.
+ */
+export type ComponentFactory = (name: string) => (props?: unknown, children?: unknown) => VNode
+/**
+ * The result of `findBuiltins()`: builtin module names mapped to views,
+ * function modules or plain object modules.
+ */
+export type BuiltinsResult = {
+  [key: string]: unknown
+  Link?: (props?: unknown) => unknown
+  Page?: {
+    View?: (props?: unknown) => unknown
+  }
+  component?: ComponentFactory
+  Header?: {
+    View?: (props?: unknown) => unknown
+  }
+}
+/**
+ * The result of `findAssetFile(dir)`: mapping from asset file name to its exported module values.
+ */
+export type AssetFileResult = {
+  [key: string]: unknown
+  fnExport?: (props?: unknown) => unknown
+  objExport?: {
+    a?: unknown
+  }
+  nsExport?: {
+    View?: unknown
+  }
+  other?: unknown
+}
+/**
+ * The result of `findLocalModules(dir)`: known local modules by name.
+ */
+export type LocalModulesResult = {
+  [key: string]: unknown
+  Good?: (props?: unknown) => unknown
+  Named?: {
+    View?: unknown
+  }
+  lowercase?: unknown
+}
+/**
+ * A single module entry as found by `findNodeModules()`: the module's own exports,
+ * plus the resolved `lib` path if the package ships a lib file.
+ */
+export type FoundModule = {
+  [key: string]: unknown
+  lib?: string
+}
+/**
+ * The result of `findNodeModules()`: module names mapped to found modules.
+ */
+export type FoundModules = {
+  [key: string]: FoundModule
+}
+/**
+ * A single entry of the result of `findLibraries()`.
+ */
+export type LibraryEntry = {
+  key: string
+  lib: unknown
 }

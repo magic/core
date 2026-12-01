@@ -35,12 +35,22 @@ declare const Link: (
     ...p
   }: {
     to?: string
-    action?: unknown
+    action?: (
+      state: Record<string, unknown>,
+      e:
+        | {
+            currentTarget?: {
+              href: string
+            }
+          }
+        | null
+        | undefined,
+    ) => Record<string, unknown>
     text?: unknown
     href?: string
   } & Record<string, unknown>,
   children?: unknown,
-) => unknown
+) => import('@magic/hyperapp').VNode
 import * as Logo from './Logo.mjs'
 import * as Menu from './Menu.mjs'
 import * as MenuItem from './MenuItem.mjs'
@@ -54,7 +64,7 @@ declare const Page: {
       state: Record<string, unknown>
     },
     children?: unknown,
-  ) => unknown
+  ) => import('@magic/hyperapp').VNode
   state: {
     pageClass: {}
   }

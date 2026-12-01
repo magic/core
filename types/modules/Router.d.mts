@@ -7,7 +7,7 @@ export function View(
     state: Record<string, unknown>
   },
   children?: unknown,
-): unknown
+): import('@magic/hyperapp').VNode
 export function Link(
   {
     to,
@@ -16,12 +16,22 @@ export function Link(
     ...p
   }: {
     to?: string
-    action?: unknown
+    action?: (
+      state: Record<string, unknown>,
+      e:
+        | {
+            currentTarget?: {
+              href: string
+            }
+          }
+        | null
+        | undefined,
+    ) => Record<string, unknown>
     text?: unknown
     href?: string
   } & Record<string, unknown>,
   children?: unknown,
-): unknown
+): import('@magic/hyperapp').VNode
 export namespace state {
   let pageClass: {}
 }

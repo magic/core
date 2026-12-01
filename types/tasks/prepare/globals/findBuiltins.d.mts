@@ -1,1 +1,2 @@
-export function findBuiltins(_modules?: Record<string, unknown>): Record<string, unknown>
+export function findBuiltins(): BuiltinsResult
+import type { BuiltinsResult } from '../../../types.mjs'

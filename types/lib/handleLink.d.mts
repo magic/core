@@ -5,6 +5,7 @@ export function handleLink({
   WEB_ROOT,
 }: {
   app?: {
+    links?: string[]
     [key: string]: unknown
   }
   href: string
