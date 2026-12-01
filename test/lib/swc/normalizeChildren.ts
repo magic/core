@@ -15,8 +15,7 @@ const KNOWN = new Set(['div', 'li', 'span', 'h', 'Link', 'GitBadges', 'component
 const transform = async (code: string, known = KNOWN) => {
   const ast = (await swc.parse(code, {
     syntax: 'typescript',
-    jsx: true,
-    isModule: true,
+    tsx: true,
     target: 'es2017',
   })) as unknown as Module
   normalizeChildren(ast, known)
