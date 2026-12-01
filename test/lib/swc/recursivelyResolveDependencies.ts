@@ -142,4 +142,37 @@ export default [
     expect: true,
     info: 'recursivelyResolveDependencies handles an empty app',
   },
+  {
+    fn: async () => {
+      // an app that has no modules or pages keys at all still resolves
+      const result = await recursivelyResolveDependencies({
+        app: {
+          hoisted: `{}`,
+          View: (state: FixtureState) => [div(state)],
+          actions: {},
+          effects: {},
+          subscriptions: [],
+          lib: {},
+        } as unknown as AppObject,
+        config: makeConfig(),
+      })
+      return is.obj(result) && is.arr(result.modules)
+    },
+    expect: true,
+    info: 'recursivelyResolveDependencies handles an app without modules or pages',
+  },
+  {
+    fn: async () => {
+      // a module without a view (eg a broken node module) is skipped
+      const app = makeApp()
+      const modules = { .../** @type {Record<string, unknown>} */ (app.modules), Broken: {} }
+      const result = await recursivelyResolveDependencies({
+        app: { ...app, modules } as unknown as AppObject,
+        config: makeConfig(),
+      })
+      return is.obj(result) && is.arr(result.modules) && !result.modules.includes('Broken')
+    },
+    expect: true,
+    info: 'recursivelyResolveDependencies skips modules without a view',
+  },
 ]
