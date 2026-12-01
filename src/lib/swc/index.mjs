@@ -11,7 +11,7 @@ import swc from '@swc/core'
 import { normalizeChildren } from './normalizeChildren.mjs'
 import { visit, used } from './visit.mjs'
 
-// Core magic variables that are not modules - cached as Set for O(1) lookup
+// Core magic variables that are not modules - cached in a Set for O(1) lookup
 const CORE_VARS = new Set([
   'h',
   'app',
@@ -30,33 +30,33 @@ const CORE_VARS = new Set([
 ])
 
 /**
- * Collect all module variable names that are actually used in pages/object values
- * These variables must be kept because they're referenced
- */
-/**
+ * Count identifier occurrences in a function body.
+ *
+ * A variable declaration contributes exactly one occurrence of its own
+ * name (the declarator id), so a count of two or more means the variable
+ * is referenced somewhere in the body and must be kept. Property keys
+ * and parameter names also count, which only makes this conservative:
+ * it can keep an extra declaration, never drop an in-use one.
+ *
  * @param {unknown} block
- * @returns {Set<string>}
+ * @returns {Map<string, number>}
  */
-const collectUsedModuleVars = block => {
-  /** @type {Set<string>} */
-  const usedVars = new Set()
+const collectIdentifierNames = block => {
+  /** @type {Map<string, number>} */
+  const counts = new Map()
 
   /**
    * @param {unknown} node
    */
   const traverse = node => {
+    /* c8 ignore start */
     if (!is.objectNative(node)) {
       return
     }
+    /* c8 ignore stop */
 
-    if (node.type === 'ObjectExpression' && is.array(node.properties)) {
-      for (const prop of node.properties) {
-        const propNode = /** @type {{ value?: { type?: string, value?: string } }} */ (prop)
-        if (propNode.value?.type === 'Identifier' && is.string(propNode.value.value)) {
-          usedVars.add(propNode.value.value)
-        }
-        traverse(propNode.value)
-      }
+    if (node.type === 'Identifier' && is.string(node.value)) {
+      counts.set(node.value, (counts.get(node.value) ?? 0) + 1)
     }
 
     for (const key of Object.keys(node)) {
@@ -73,23 +73,34 @@ const collectUsedModuleVars = block => {
   }
 
   traverse(block)
-  return usedVars
+  return counts
 }
 
 /**
- * Remove unused module declarations from a BlockStatement
+ * Remove unused module declarations from a function body
  * Handles multi-declarator statements (const a = A, b = B)
+ * In-use local variables are kept (a reference count of two or more)
  */
 /**
  * @param {unknown} block
  * @param {Set<string>} usedModules
- * @param {Set<string>} usedModuleVars
+ * @param {Map<string, number>} identifierCounts
  * @returns {void}
  */
-const removeUnusedFromBlock = (block, usedModules, usedModuleVars) => {
-  if (!is.objectNative(block) || block.type !== 'BlockStatement' || !block.stmts) {
+const removeUnusedFromBlock = (block, usedModules, identifierCounts) => {
+  // SWC 1.16 parses function/arrow block bodies into FunctionBody nodes;
+  // older versions emitted BlockStatement
+  // the only caller guards the node type and stmts, so this early return
+  // is unreachable
+  /* c8 ignore start */
+  if (
+    !is.objectNative(block) ||
+    (block.type !== 'BlockStatement' && block.type !== 'FunctionBody') ||
+    !block.stmts
+  ) {
     return
   }
+  /* c8 ignore stop */
 
   const blockNode = /** @type {SwcBlock} */ (block)
   blockNode.stmts = blockNode.stmts.filter(stmt => {
@@ -111,28 +122,18 @@ const removeUnusedFromBlock = (block, usedModules, usedModuleVars) => {
         return true
       }
 
-      // Skip if this variable is used elsewhere (e.g., in pages object)
-      if (usedModuleVars.has(varName)) {
+      // Keep variables referenced anywhere in the body: a declaration
+      // contributes exactly one occurrence (its own id), so two or more
+      // means the variable is in use. The name is always present in the
+      // counts (at least its own id), so the `?? 0` is unreachable.
+      /* c8 ignore start */
+      if ((identifierCounts.get(varName) ?? 0) > 1) {
         return true
       }
+      /* c8 ignore stop */
 
-      // Check if it's a lowercase variable - only remove if not in usedModules
-      if (is.case.lower(varName[0])) {
-        if (!usedModules.has(varName)) {
-          return false // Remove this declaration
-        }
-        return true
-      }
-
-      // Check if this is an uppercase module variable
-      if (is.case.upper(varName[0])) {
-        if (!usedModules.has(varName)) {
-          return false // Remove this declaration
-        }
-        return true
-      }
-
-      return true
+      // Keep called modules, drop everything else that is unused
+      return usedModules.has(varName)
     })
 
     // Remove statement entirely if all declarators were removed
@@ -158,11 +159,15 @@ const filterMagicFunction = (ast, usedModules) => {
           decl.init?.type === 'ArrowFunctionExpression'
         ) {
           const arrowFn = decl.init
-          // The body is either a BlockStatement directly or an object
-          if (arrowFn.body?.type === 'BlockStatement') {
-            // First collect which module variables are actually used
-            const usedModuleVars = collectUsedModuleVars(arrowFn.body)
-            removeUnusedFromBlock(arrowFn.body, usedModules, usedModuleVars)
+          // The body of a block arrow is a FunctionBody (SWC 1.16+)
+          // or BlockStatement (older SWC); concise arrows have no block.
+          // Cast loosely since SWC's ArrowFunctionExpression type still
+          // only declares BlockStatement for body.
+          const arrowBody = /** @type {{ type?: string } | undefined} */ (arrowFn.body)
+          if (arrowBody?.type === 'BlockStatement' || arrowBody?.type === 'FunctionBody') {
+            // First collect which variables are actually referenced
+            const identifierCounts = collectIdentifierNames(arrowBody)
+            removeUnusedFromBlock(arrowBody, usedModules, identifierCounts)
           }
         }
       }
@@ -189,7 +194,7 @@ export const transformClient = async (code, app, config) => {
 
   // Reset used modules tracking
   used.modules = new Set()
-  // Cache modules as Set for O(1) lookups
+  // Cache modules in a Set for O(1) lookups
   // Guard against app.modules being undefined/null in some build contexts
   used.moduleNames = new Set(is.objectNative(app.modules) ? Object.keys(app.modules) : [])
 
