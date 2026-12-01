@@ -52,7 +52,7 @@ const getHyperappPaths = async () => {
  * @returns {Promise<string>}
  */
 export const prepareJs = async (magic, config) => {
-  const { HOIST, PREPEND_JS, APPEND_JS /*, WEB_ROOT*/ } = config
+  const { HOIST, PREPEND_JS, APPEND_JS, WEB_ROOT } = config
 
   const hyperappPaths = await getHyperappPaths()
 
@@ -351,7 +351,7 @@ app({
   init: ${initString},
   ${subscriptionString}
   view: state => {
-    const url = pages[state.url] ? state.url : '/404/'
+    const url = pages[state.url] ? state.url : '${WEB_ROOT}404/'
     const page = pages[url]
 
     // map pageState into state
