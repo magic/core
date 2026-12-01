@@ -8,6 +8,7 @@ import swc from '@swc/core'
  *
  * @typedef {{ type: string, stmts: { type: string, declarations: { id?: { type: string, value: string }, [key: string]: unknown }[], [key: string]: unknown }[] }} SwcBlock
  */
+import { normalizeChildren } from './normalizeChildren.mjs'
 import { visit, used } from './visit.mjs'
 
 // Core magic variables that are not modules - cached as Set for O(1) lookup
@@ -221,6 +222,15 @@ export const transformClient = async (code, app, config) => {
       }),
     )
   )
+
+  // Normalize calls that pass children in place of the props object:
+  // `div('text')` -> `div({}, 'text')`, `h('li', vnode, 'text')` ->
+  // `h('li', {}, [vnode, 'text'])`
+  const knownChildren = new Set([
+    ...Object.keys(is.objectNative(app.modules) ? app.modules : {}),
+    'h',
+  ])
+  normalizeChildren(ast, knownChildren)
   // Filter unused modules from app.modules
   if (is.objectNative(app.modules)) {
     app.modules = Object.fromEntries(
