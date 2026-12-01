@@ -129,7 +129,9 @@ const normalizeCall = (node, known) => {
   const first = name === 'h' ? 1 : 0
   const second = name === 'h' ? 2 : 1
   const firstArg = /** @type {unknown} */ (args[first])
-  const firstExpr = is.objectNative(firstArg) ? /** @type {unknown} */ (firstArg.expression) : undefined
+  const firstExpr = is.objectNative(firstArg)
+    ? /** @type {unknown} */ (firstArg.expression)
+    : undefined
 
   if (args.length === first + 1 && isChildrenValue(firstExpr, known)) {
     args[first] = asArg(emptyObject())
@@ -200,7 +202,10 @@ export const normalizeChildren = (ast, known) => {
         continue
       }
       const body = /** @type {unknown} */ (decl.init.body)
-      if (is.objectNative(body) && (body.type === 'FunctionBody' || body.type === 'BlockStatement')) {
+      if (
+        is.objectNative(body) &&
+        (body.type === 'FunctionBody' || body.type === 'BlockStatement')
+      ) {
         walk(body, names)
       }
     }

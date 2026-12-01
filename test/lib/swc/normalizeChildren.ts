@@ -3,7 +3,6 @@ import type { Module } from '@swc/core'
 import { is } from '@magic/test'
 
 import swc from '@swc/core'
-
 import { normalizeChildren } from '../../../src/lib/swc/normalizeChildren.mjs'
 
 const KNOWN = new Set(['div', 'li', 'span', 'h', 'Link', 'GitBadges', 'component'])
@@ -74,7 +73,9 @@ export default {
     },
     {
       fn: async () => {
-        const out = strip(await transform(inMagic(`li(Link({ to: '/' }, 'Changelog'), ' - detail')`)))
+        const out = strip(
+          await transform(inMagic(`li(Link({ to: '/' }, 'Changelog'), ' - detail')`)),
+        )
         return out.includes(strip(`li({}, [Link({ to: '/' }, 'Changelog'), ' - detail'])`))
       },
       expect: true,
@@ -90,7 +91,9 @@ export default {
     },
     {
       fn: async () => {
-        const out = strip(await transform(inMagic(`h('li', Link({ to: '/' }, 'Changelog'), ' - detail')`)))
+        const out = strip(
+          await transform(inMagic(`h('li', Link({ to: '/' }, 'Changelog'), ' - detail')`)),
+        )
         return out.includes(strip(`h('li', {}, [Link({ to: '/' }, 'Changelog'), ' - detail'])`))
       },
       expect: true,
@@ -115,7 +118,9 @@ export default {
     {
       fn: async () => {
         const out = strip(await transform(inMagic(`div({ id: 'x' })`)))
-        return out.includes(strip(`div({ id: 'x' })`)) && !out.includes(strip(`div({}, { id: 'x' })`))
+        return (
+          out.includes(strip(`div({ id: 'x' })`)) && !out.includes(strip(`div({}, { id: 'x' })`))
+        )
       },
       expect: true,
       info: 'props object is kept',
@@ -139,11 +144,15 @@ export default {
     {
       fn: async () => {
         const out = strip(
-          await transform(inMagic(`const p = { class: {} }
-li(p, [Link({ to: '/' }, 'x'), ul([])])`)),
+          await transform(
+            inMagic(`const p = { class: {} }
+li(p, [Link({ to: '/' }, 'x'), ul([])])`),
+          ),
         )
-        return out.includes(strip(`li(p, [Link({ to: '/' }, 'x'), ul([])])`)) &&
+        return (
+          out.includes(strip(`li(p, [Link({ to: '/' }, 'x'), ul([])])`)) &&
           !out.includes(strip('li({}'))
+        )
       },
       expect: true,
       info: 'local variable with a tag name is not converted (might be props)',
@@ -193,7 +202,9 @@ li(p, [Link({ to: '/' }, 'x'), ul([])])`)),
         const out = strip(
           await transform(`const other = () => { div('outside') }\n` + inMagic(`div('inside')`)),
         )
-        return !out.includes(strip(`div({}, 'outside')`)) && out.includes(strip(`div({}, 'inside')`))
+        return (
+          !out.includes(strip(`div({}, 'outside')`)) && out.includes(strip(`div({}, 'inside')`))
+        )
       },
       expect: true,
       info: 'only the __MAGIC__ body is normalized',
