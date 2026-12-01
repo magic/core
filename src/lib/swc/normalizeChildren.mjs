@@ -2,7 +2,7 @@ import is from '@magic/types'
 
 /** @import { Module, SwcNode } from '@swc/core' */
 
-// object keys that mark an object literal as a vdom node or a module
+// object keys that mark an object literal: a vdom node or a module
 // reference rather than a props object
 const VDOM_KEYS = new Set(['tag', 'props', 'children', 'View'])
 
@@ -16,7 +16,7 @@ const VDOM_KEYS = new Set(['tag', 'props', 'children', 'View'])
  *
  * Anything else might be a props object and is left alone. Bare identifiers
  * are deliberately excluded even when their name is a known tag or module:
- * user code may declare a local variable with a tag name (eg `const p = {
+ * user code may define a local variable with a tag name (eg `const p = {
  * class: {} }`) holding a props object, so an identifier can never be
  * proven to be children. Such calls are left for the runtime tag helpers,
  * which already handle a single children argument of any type.
@@ -46,20 +46,7 @@ const isChildrenValue = (expr, known) => {
 
   if (type === 'ObjectExpression') {
     const properties = /** @type {unknown[]} */ (expr.properties ?? [])
-    return (
-      properties.length > 0 &&
-      properties.every(prop => {
-        if (!is.objectNative(prop) || prop.type !== 'KeyValueProperty') {
-          return false
-        }
-        const key = /** @type {unknown} */ (prop.key)
-        return (
-          is.objectNative(key) &&
-          (key.type === 'Identifier' || key.type === 'String') &&
-          VDOM_KEYS.has(String(key.value))
-        )
-      })
-    )
+    return properties.length > 0 && properties.every(isVdomProperty)
   }
 
   if (type === 'CallExpression') {
@@ -103,17 +90,23 @@ const arrayOf = expressions => ({
  * Rewrites calls that pass children in place of the props object:
  * `f('text')` -> `f({}, 'text')`, `f(vnode, 'text')` -> `f({}, [vnode, 'text'])`.
  *
- * `h(tag, props, children)` is treated the same way, with the tag as the
- * first argument.
+ * `h(tag, props, children)` is treated the same way, with the tag in the
+ * first argument position.
+ *
+ * Only tags (lowercase names) and `h` are rewritten. Module views
+ * (uppercase names) take the first argument in the props position, which
+ * may legitimately be a string (eg `GitBadges('@magic/core')`), so module
+ * calls are never touched.
  *
  * @param {unknown} node
  * @param {Set<string>} known
  * @returns {void}
  */
 const normalizeCall = (node, known) => {
+  /* c8 ignore start */ // defensive: walk() only forwards object nodes
   if (!is.objectNative(node)) {
     return
-  }
+  } /* c8 ignore stop */
 
   const callee = /** @type {unknown} */ (node.callee)
   if (!is.objectNative(callee) || callee.type !== 'Identifier') {
@@ -121,7 +114,8 @@ const normalizeCall = (node, known) => {
   }
 
   const name = String(callee.value)
-  if (name !== 'h' && !known.has(name)) {
+  // module views take the first argument in the props position, not children
+  if (name !== 'h' && (is.case.upper(name[0]) || !known.has(name))) {
     return
   }
 
@@ -182,7 +176,9 @@ const walk = (node, known) => {
 /**
  * Normalize `children in the props position` calls inside the `__MAGIC__`
  * body of the client bundle. The walk is limited to that body so user code
- * from PREPEND_JS/APPEND_JS is never touched.
+ * from PREPEND_JS/APPEND_JS is never touched. Only tags and `h` are
+ * normalized; module calls (uppercase names) keep the first argument in the
+ * props position.
  *
  * @param {Module} ast
  * @param {Set<string>} known names of tags and modules (plus `h`)
@@ -214,4 +210,26 @@ export const normalizeChildren = (ast, known) => {
       }
     }
   }
+}
+
+/**
+ * Is a single object property of a literal a vdom key?
+ *
+ * Keys are `Identifier` (unquoted) or a string literal. swc parses quoted
+ * keys use `StringLiteral` while babel uses `String`, so both are accepted.
+ *
+ * @param {unknown} prop
+ * @returns {boolean}
+ */
+const isVdomProperty = prop => {
+  if (!is.objectNative(prop) || prop.type !== 'KeyValueProperty') {
+    return false
+  }
+
+  const key = /** @type {unknown} */ (prop.key)
+  return (
+    is.objectNative(key) &&
+    (key.type === 'Identifier' || key.type === 'String' || key.type === 'StringLiteral') &&
+    VDOM_KEYS.has(String(key.value))
+  )
 }
