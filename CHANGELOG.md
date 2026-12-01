@@ -1,5 +1,10 @@
 #### changelog
 
+##### 0.0.166 - unreleased
+
+- swc: add normalizeChildren pass, rewrites children passed in the props position (eg `div('text')` -> `div({}, 'text')`, `h('li', vnode, 'text')` -> `h('li', {}, [vnode, 'text'])`) in the client bundle
+- prepare/js: 404 fallback in the client view is now WEB_ROOT-prefixed, unknown URLs render the 404 page instead of crashing
+
 ##### 0.0.165 - unreleased
 
 - prepare/globals: spread module namespace objects (eg `export * as X`) into plain objects in builtins and themes
