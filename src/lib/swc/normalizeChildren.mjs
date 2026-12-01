@@ -111,6 +111,10 @@ const arrayOf = expressions => ({
  * @returns {void}
  */
 const normalizeCall = (node, known) => {
+  if (!is.objectNative(node)) {
+    return
+  }
+
   const callee = /** @type {unknown} */ (node.callee)
   if (!is.objectNative(callee) || callee.type !== 'Identifier') {
     return
